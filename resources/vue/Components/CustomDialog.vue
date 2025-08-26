@@ -4,7 +4,7 @@
             <v-card v-if="!title.includes('Delete')">
                 <v-card-title>
                     <div>{{ title }}</div>
-                    <v-icon @click="dialog = false">mdi-close</v-icon>
+                    <v-icon @click="closeDialog()">mdi-close</v-icon>
                 </v-card-title>
                 <v-card-text>
                     <v-form ref="form" class="d-flex flex-column ga-2">
@@ -76,6 +76,11 @@ const saveCrudFunction = async (model: object, isDelete: string) => {
             emit('save', model);
         }
     }
+}
+
+const closeDialog = () => {
+    dialog.value = false;
+    form.value.reset();
 }
 
 </script>
