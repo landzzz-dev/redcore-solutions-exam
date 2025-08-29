@@ -22,7 +22,13 @@ class UserController extends Controller
     {
         $validated = $request->validate([
             'full_name' => 'string|required',
-            'email_address' => 'string|required|email|unique:users,email_address',
+            'email_address' => [
+                'required',
+                'string',
+                'email',
+                'unique:users,email_address',
+                'regex:/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/'
+            ],
             'nominated_password' => 'string|required|min:8',
             'confirmed_password' => 'string|required|min:8',
             'role_id' => 'required|integer',
@@ -50,7 +56,13 @@ class UserController extends Controller
     {
         $validated = $request->validate([
             'full_name' => 'string|required',
-            'email_address' => 'string|required|email|unique:users,email_address,' . $id,
+            'email_address' => [
+                'required',
+                'string',
+                'email',
+                'unique:users,email_address,' . $id,
+                'regex:/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/'
+            ],
             'nominated_password' => 'string|required|min:8',
             'confirmed_password' => 'string|required|min:8',
             'role_id' => 'required|integer',

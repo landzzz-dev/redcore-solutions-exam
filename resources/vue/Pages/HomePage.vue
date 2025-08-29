@@ -59,7 +59,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { usePage } from '@inertiajs/vue3'
+import { router, usePage } from '@inertiajs/vue3'
 import axios from 'axios';
 import CustomDialog from '../Components/CustomDialog.vue';
 
@@ -68,7 +68,13 @@ interface User {
     id: number;
     full_name: string;
     email_address: string;
-    role: string;
+    role: object;
+}
+
+interface Role {
+    id: number;
+    role_name: string;
+    description: string;
 }
 const user = computed(() => page.props.user as User);
 
@@ -78,10 +84,16 @@ const userHeaders = ref([
     {title: 'Role', value: 'role.role_name', component: 'autocomplete', items: computed(() => roleItems.value)},
     {title: 'Actions', value: 'actions'},
 ])
-const userItems = ref([]);
+const userItems = ref<User[]>([]);
 async function getUsers() {
-    const result = await axios.get('api/users');
-    userItems.value = result.data.data;
+    try {
+        const result = await axios.get('api/users');
+        userItems.value = result.data.data;
+    } catch (error) {
+        if (error.response?.status === 401) {
+            router.visit('/login');
+        }
+    }
 }
 
 const roleHeaders = ref([
@@ -89,7 +101,7 @@ const roleHeaders = ref([
     {title: 'Description', value: 'description'},
     {title: 'Actions', value: 'actions'},
 ]);
-const roleItems = ref([]);
+const roleItems = ref<Role[]>([]);
 async function getRoles() {
     const result = await axios.get('api/roles');
     roleItems.value = result.data.data;
@@ -113,7 +125,7 @@ const roleObject = ref({
     description: null
 });
 
-const customDialog = ref(false);
+const customDialog = ref<object>(false);
 const customDialogObject = reactive({
     title: "",
     items: {},
@@ -167,15 +179,17 @@ const openCustomDialog = (action: string, table: string, item: object) => {
     }
 };
 
-const actionStatus = ref('');
-const tableStatus = ref('');
+const actionStatus = ref<string>('');
+const tableStatus = ref<string>('');
 
-const saveCrudFunction = async (item) => {
-    if (user.value.nominated_password !== item.nominated_password ||
-        user.value.confirmed_password !== item.confirmed_password
-    ) {
-        if (item.nominated_password !== item.confirmed_password) {
-            return alert("Password don't match");
+const saveCrudFunction = async (item: User) => {
+    if (actionStatus.value !== 'Delete') {
+        if (user.value.nominated_password !== item.nominated_password ||
+            user.value.confirmed_password !== item.confirmed_password
+        ) {
+            if (item.nominated_password !== item.confirmed_password) {
+                return alert("Password don't match");
+            }
         }
     }
 
@@ -208,8 +222,17 @@ const saveCrudFunction = async (item) => {
 
         customDialog.value = false;
         location.reload(true);
+        // if (tableStatus.value === 'users') {
+        //     getUsers();
+        // } else {
+        //     getRoles();
+        // }
     } catch (error) {
-        alert(error.response.data.message)
+        let message = '';
+        for (let err in error.response.data.errors) {
+            message += "* " + error.response.data.errors[err] + '\n'
+        }
+        alert(message)
     }
 }
 </script>

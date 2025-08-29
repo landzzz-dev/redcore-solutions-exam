@@ -1,7 +1,7 @@
 <template>
     <div class="center">
         <v-card rounded="xl" elevation="6" width="500px" class="pa-6">
-            <v-title class="text-h5 text-center">Welcome, Login your accout</v-title>
+            <v-title class="pb-6 text-h5 text-center">Welcome, Login your accout</v-title>
             <v-card-text>
                 <v-form ref="form" class="d-flex flex-column ga-2">
                     <v-text-field

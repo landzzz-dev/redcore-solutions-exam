@@ -17,7 +17,7 @@ use Inertia\Inertia;
 |
 */
 
-Route::get('/register', [RegisterController::class, 'create'])->name('register');
+// Route::get('/register', [RegisterController::class, 'create'])->name('register');
 Route::get('/login', [LoginController::class, 'create'])->name('login');
 
 Route::middleware('auth')->group(function () {
